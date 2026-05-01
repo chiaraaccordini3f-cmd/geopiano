@@ -1,0 +1,329 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+#app{display:flex;flex-direction:column;align-items:center;padding:10px;font-family:'Nunito',sans-serif}
+#toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px;padding:9px 14px;background:#FFFAF5;border:2px solid #F0D9B5;border-radius:20px;margin-bottom:10px;width:100%}
+.tool-section{display:flex;align-items:center;gap:5px}
+.sep{width:1px;height:30px;background:#F0D9B5;margin:0 3px}
+.color-btn{width:28px;height:28px;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:transform .15s,border-color .15s;flex-shrink:0}
+.color-btn:hover{transform:scale(1.2)}
+.color-btn.active{border-color:#333;transform:scale(1.15)}
+.icon-btn{background:#FFF3E8;border:2px solid #F0C28A;border-radius:10px;padding:5px 9px;cursor:pointer;transition:background .15s,transform .1s;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.icon-btn:hover{background:#FFE5C0;transform:scale(1.05)}
+.icon-btn.active{background:#FFD699;border-color:#E8972A}
+.icon-btn .lbl{font-family:'Nunito',sans-serif;font-weight:900;font-size:11px;color:#4A3728;text-transform:uppercase;letter-spacing:.5px}
+.icon-btn .ico{font-size:15px}
+#thickness-slider{width:70px;accent-color:#E8972A;cursor:pointer}
+#thickval{font-size:12px;font-weight:700;color:#7A5C3A;min-width:20px;font-family:'Nunito',sans-serif}
+#board-wrap{background:#C8903C;border-radius:18px;padding:11px;box-shadow:0 5px 0 #8B5E3C}
+#board{border-radius:10px;display:block;cursor:crosshair;background:#F5DEB3}
+#shape-panel{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;padding:7px 10px;background:#FFFAF5;border:2px solid #F0D9B5;border-radius:18px;margin-top:9px;width:100%}
+.shape-btn{background:white;border:2px solid #F0C28A;border-radius:9px;padding:4px 9px;cursor:pointer;font-size:13px;font-family:'Nunito',sans-serif;font-weight:700;transition:background .15s,transform .1s;display:flex;align-items:center;gap:3px;color:#4A3728}
+.shape-btn:hover{background:#FFE5C0;transform:scale(1.05)}
+#challenge-panel{width:100%;margin-top:9px;background:#EAF6FF;border:2px solid #A8D8F0;border-radius:18px;padding:10px 14px}
+#challenge-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+#challenge-title{font-family:'Nunito',sans-serif;font-weight:900;font-size:14px;color:#1A5F8A}
+#challenge-text{font-family:'Nunito',sans-serif;font-size:13px;color:#1A5F8A;margin-top:5px;line-height:1.4}
+#challenge-hint{font-family:'Nunito',sans-serif;font-size:12px;color:#3A8FBF;margin-top:3px;font-style:italic}
+.ch-btn{background:#3A8FBF;border:none;border-radius:9px;padding:5px 11px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:900;font-size:11px;color:white;text-transform:uppercase;letter-spacing:.5px;transition:background .15s}
+.ch-btn:hover{background:#1A5F8A}
+#ch-check{background:#2ECC71}
+#ch-check:hover{background:#27AE60}
+#success-banner{display:none;width:100%;margin-top:7px;background:#D4EFDF;border:2px solid #2ECC71;border-radius:14px;padding:8px 14px;font-family:'Nunito',sans-serif;font-weight:900;font-size:15px;color:#1A8A45;text-align:center}
+#footer{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:8px;flex-wrap:wrap;gap:6px}
+#counter{font-size:13px;color:#7A5C3A;font-family:'Nunito',sans-serif;font-weight:700}
+</style>
+
+<div id="app">
+  <div id="toolbar">
+    <div class="tool-section">
+      <div class="color-btn active" style="background:#E74C3C" data-color="#E74C3C"></div>
+      <div class="color-btn" style="background:#E67E22" data-color="#E67E22"></div>
+      <div class="color-btn" style="background:#F1C40F" data-color="#F1C40F"></div>
+      <div class="color-btn" style="background:#2ECC71" data-color="#2ECC71"></div>
+      <div class="color-btn" style="background:#3498DB" data-color="#3498DB"></div>
+      <div class="color-btn" style="background:#9B59B6" data-color="#9B59B6"></div>
+      <div class="color-btn" style="background:#FF69B4" data-color="#FF69B4"></div>
+      <div class="color-btn" style="background:#1ABC9C" data-color="#1ABC9C"></div>
+    </div>
+    <div class="sep"></div>
+    <div class="tool-section">
+      <input type="range" id="thickness-slider" min="2" max="10" value="4" step="1">
+      <span id="thickval">4</span>
+    </div>
+    <div class="sep"></div>
+    <div class="tool-section">
+      <button class="icon-btn" id="btn-fill"><span class="ico">🎨</span><span class="lbl">Riempi</span></button>
+      <button class="icon-btn" id="btn-undo"><span class="ico">↩</span><span class="lbl">ANNULLA</span></button>
+      <button class="icon-btn" id="btn-clear"><span class="ico">🗑</span><span class="lbl">PULISCI</span></button>
+      <button class="icon-btn" id="btn-print"><span class="ico">📷</span><span class="lbl">STAMPA</span></button>
+    </div>
+  </div>
+
+  <div id="board-wrap">
+    <canvas id="board" width="540" height="480"></canvas>
+  </div>
+
+  <div id="shape-panel">
+    <span style="font-size:13px;font-weight:900;color:#7A5C3A;margin-right:4px;font-family:'Nunito',sans-serif;">Forme:</span>
+    <button class="shape-btn" data-shape="triangle">▲ Triangolo</button>
+    <button class="shape-btn" data-shape="square">■ Quadrato</button>
+    <button class="shape-btn" data-shape="rectangle">▬ Rettangolo</button>
+    <button class="shape-btn" data-shape="pentagon">⬠ Pentagono</button>
+    <button class="shape-btn" data-shape="hexagon">⬡ Esagono</button>
+    <button class="shape-btn" data-shape="star">★ Stella</button>
+    <button class="shape-btn" data-shape="diamond">◆ Rombo</button>
+    <button class="shape-btn" data-shape="arrow">➤ Freccia</button>
+  </div>
+
+  <div id="challenge-panel">
+    <div id="challenge-header">
+      <span id="challenge-title">🎯 MODALITÀ SFIDE</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="ch-btn" id="ch-prev">◀ Prec</button>
+        <button class="ch-btn" id="ch-next">Succ ▶</button>
+        <button class="ch-btn" id="ch-check">✓ Verifica</button>
+      </div>
+    </div>
+    <div id="challenge-text">Premi "Succ" per iniziare la prima sfida!</div>
+    <div id="challenge-hint"></div>
+  </div>
+
+  <div id="success-banner" id="success-banner">🌟 BRAVO! Hai completato la sfida! 🌟</div>
+
+  <div id="footer">
+    <div id="counter">Elastici: <span id="rubber-count">0</span></div>
+    <div id="challenge-progress" style="font-size:12px;color:#7A5C3A;font-family:'Nunito',sans-serif;font-weight:700">Sfida: <span id="ch-num">0</span> / <span id="ch-tot">0</span></div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('board');
+const ctx = canvas.getContext('2d');
+const ROWS=11,COLS=13,PAD=24;
+const W=canvas.width,H=canvas.height;
+const cellW=(W-PAD*2)/(COLS-1),cellH=(H-PAD*2)/(ROWS-1);
+let pegs=[],rubbers=[],currentColor='#E74C3C',thickness=4;
+let drawingRubber=false,startPeg=null,hoveredPeg=null,fillMode=false,rubberCount=0;
+let currentRubberPoints=[];
+let audioCtx=null;
+
+function getAudioCtx(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
+
+function playPop(freq){
+  try{
+    const ac=getAudioCtx();
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.connect(g);g.connect(ac.destination);
+    o.type='sine';o.frequency.setValueAtTime(freq||440,ac.currentTime);
+    g.gain.setValueAtTime(0.35,ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.18);
+    o.start(ac.currentTime);o.stop(ac.currentTime+0.18);
+  }catch(e){}
+}
+
+function playSuccess(){
+  try{
+    const ac=getAudioCtx();
+    const notes=[523,659,784,1047];
+    notes.forEach((f,i)=>{
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.connect(g);g.connect(ac.destination);
+      o.type='sine';o.frequency.value=f;
+      const t=ac.currentTime+i*0.13;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.3,t+0.05);
+      g.gain.exponentialRampToValueAtTime(0.001,t+0.35);
+      o.start(t);o.stop(t+0.35);
+    });
+  }catch(e){}
+}
+
+for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)pegs.push({r,c,x:PAD+c*cellW,y:PAD+r*cellH});
+
+function pegPos(r,c){return{x:PAD+c*cellW,y:PAD+r*cellH};}
+
+function drawBoard(){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#F5DEB3';ctx.fillRect(0,0,W,H);
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const p=pegPos(r,c);
+    ctx.beginPath();ctx.arc(p.x,p.y,2.5,0,Math.PI*2);
+    ctx.fillStyle='#D4A96A';ctx.fill();
+  }
+  rubbers.forEach(rb=>{
+    if(rb.filled&&rb.points.length>2){
+      ctx.beginPath();rb.points.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));
+      ctx.closePath();ctx.fillStyle=rb.fillColor;ctx.fill();
+    }
+    if(rb.points.length<2)return;
+    ctx.beginPath();rb.points.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));
+    ctx.closePath();ctx.strokeStyle=rb.color;ctx.lineWidth=rb.thickness;
+    ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
+  });
+  pegs.forEach(peg=>{
+    const isStart=startPeg&&peg.r===startPeg.r&&peg.c===startPeg.c;
+    const isHov=hoveredPeg&&peg.r===hoveredPeg.r&&peg.c===hoveredPeg.c;
+    const rv=isStart?8:isHov?7:5.5;
+    ctx.beginPath();ctx.arc(peg.x,peg.y,rv,0,Math.PI*2);
+    ctx.fillStyle=isStart?'#C0392B':isHov?'#E67E22':'#8B5E3C';ctx.fill();
+    if(isStart||isHov){ctx.beginPath();ctx.arc(peg.x,peg.y,rv,0,Math.PI*2);ctx.strokeStyle=isStart?'#922B21':'#D35400';ctx.lineWidth=1.5;ctx.stroke();}
+  });
+  if(drawingRubber&&currentRubberPoints.length>0){
+    ctx.beginPath();currentRubberPoints.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));
+    if(hoveredPeg)ctx.lineTo(hoveredPeg.x,hoveredPeg.y);
+    ctx.strokeStyle=currentColor;ctx.lineWidth=thickness;ctx.lineJoin='round';
+    ctx.setLineDash([6,4]);ctx.stroke();ctx.setLineDash([]);
+  }
+}
+
+function getCanvasPos(e){
+  const rect=canvas.getBoundingClientRect();
+  const sx=canvas.width/rect.width,sy=canvas.height/rect.height;
+  const touch=e.touches?e.touches[0]:e;
+  return{x:(touch.clientX-rect.left)*sx,y:(touch.clientY-rect.top)*sy};
+}
+function getNearestPeg(mx,my){
+  let best=null,bestD=Infinity;
+  pegs.forEach(p=>{const d=Math.hypot(p.x-mx,p.y-my);if(d<22&&d<bestD){bestD=d;best=p;}});
+  return best;
+}
+
+canvas.addEventListener('mousedown',e=>{
+  const pos=getCanvasPos(e),peg=getNearestPeg(pos.x,pos.y);
+  if(peg){
+    drawingRubber=true;startPeg=peg;
+    currentRubberPoints=[{x:peg.x,y:peg.y}];
+    const pegFreqs=[261,294,330,349,392,440,494,523,587,659,698,784];
+    playPop(pegFreqs[(peg.r+peg.c)%pegFreqs.length]);
+  }
+});
+canvas.addEventListener('mousemove',e=>{
+  const pos=getCanvasPos(e);hoveredPeg=getNearestPeg(pos.x,pos.y);
+  if(drawingRubber&&hoveredPeg){
+    const last=currentRubberPoints[currentRubberPoints.length-1];
+    if(last.x!==hoveredPeg.x||last.y!==hoveredPeg.y){
+      currentRubberPoints.push({x:hoveredPeg.x,y:hoveredPeg.y});
+      playPop(300+currentRubberPoints.length*15);
+    }
+  }
+  drawBoard();
+});
+canvas.addEventListener('mouseup',e=>{
+  if(drawingRubber&&currentRubberPoints.length>=2){
+    rubbers.push({color:currentColor,thickness,points:[...currentRubberPoints],filled:fillMode,fillColor:currentColor+'44'});
+    rubberCount++;document.getElementById('rubber-count').textContent=rubberCount;
+    playPop(660);
+  }
+  drawingRubber=false;startPeg=null;currentRubberPoints=[];drawBoard();
+});
+canvas.addEventListener('mouseleave',()=>{hoveredPeg=null;drawBoard();});
+
+document.querySelectorAll('.color-btn').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.color-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');currentColor=btn.dataset.color;playPop(880);
+}));
+const slider=document.getElementById('thickness-slider'),thickVal=document.getElementById('thickval');
+slider.addEventListener('input',()=>{thickness=+slider.value;thickVal.textContent=thickness;});
+document.getElementById('btn-undo').addEventListener('click',()=>{
+  if(rubbers.length>0){rubbers.pop();rubberCount=Math.max(0,rubberCount-1);document.getElementById('rubber-count').textContent=rubberCount;drawBoard();playPop(300);}
+});
+document.getElementById('btn-clear').addEventListener('click',()=>{
+  rubbers=[];rubberCount=0;document.getElementById('rubber-count').textContent=0;drawBoard();playPop(200);
+});
+document.getElementById('btn-fill').addEventListener('click',function(){
+  fillMode=!fillMode;this.classList.toggle('active',fillMode);playPop(fillMode?660:440);
+});
+
+document.getElementById('btn-print').addEventListener('click',()=>{
+  playPop(880);
+  const printCanvas=document.createElement('canvas');
+  printCanvas.width=W+80;printCanvas.height=H+120;
+  const pc=printCanvas.getContext('2d');
+  pc.fillStyle='#FFF8F0';pc.fillRect(0,0,printCanvas.width,printCanvas.height);
+  pc.fillStyle='#C8903C';pc.beginPath();
+  const bx=30,by=30,bw=W+20,bh=H+20,br=18;
+  pc.roundRect(bx,by,bw,bh,br);pc.fill();
+  pc.drawImage(canvas,bx+10,by+10);
+  pc.fillStyle='#4A3728';pc.font='bold 16px Nunito,sans-serif';
+  pc.textAlign='center';pc.fillText('Play and Learn Italia - Geopiano',printCanvas.width/2,by+bh+25);
+  const link=document.createElement('a');
+  link.download='geopiano-playandlearn.png';
+  link.href=printCanvas.toDataURL('image/png');
+  link.click();
+});
+
+function drawShapeOnBoard(shapeType){
+  const cr=Math.floor(ROWS/2),cc=Math.floor(COLS/2);
+  const defs={
+    triangle:[[0,1],[3,4],[0,4]],
+    square:[[-2,-2],[-2,2],[2,2],[2,-2]],
+    rectangle:[[-1,-3],[-1,3],[1,3],[1,-3]],
+    pentagon:(()=>{const p=[];for(let i=0;i<5;i++){const a=-Math.PI/2+2*Math.PI*i/5;p.push([Math.round(2.5*Math.sin(a)),Math.round(2.5*Math.cos(a))]);}return p;})(),
+    hexagon:(()=>{const p=[];for(let i=0;i<6;i++){const a=Math.PI/6+Math.PI*i/3;p.push([Math.round(2.3*Math.sin(a)),Math.round(2.3*Math.cos(a))]);}return p;})(),
+    star:[[-2,0],[-.7,.5],[-2,2],[-.2,1.2],[0,2.8],[.2,1.2],[2,2],[.7,.5],[2,0],[.7,-.5],[2,-2],[.2,-1.2],[0,-2.8],[-.2,-1.2],[-2,-2],[-.7,-.5]],
+    diamond:[[-2,0],[0,-2],[2,0],[0,2]],
+    arrow:[[0,-3],[2,0],[1,0],[1,2],[-1,2],[-1,0],[-2,0]]
+  };
+  const offsets=defs[shapeType];if(!offsets)return;
+  const points=offsets.map(([dr,dc])=>{
+    const r=Math.max(0,Math.min(ROWS-1,cr+dr)),c=Math.max(0,Math.min(COLS-1,cc+dc));
+    return pegPos(r,c);
+  });
+  if(points.length<2)return;
+  rubbers.push({color:currentColor,thickness,points,filled:fillMode,fillColor:currentColor+'44'});
+  rubberCount++;document.getElementById('rubber-count').textContent=rubberCount;
+  playPop(700);drawBoard();
+}
+document.querySelectorAll('.shape-btn').forEach(btn=>btn.addEventListener('click',()=>drawShapeOnBoard(btn.dataset.shape)));
+
+const challenges=[
+  {title:"Sfida 1: Il Triangolo",text:"Disegna un TRIANGOLO usando 3 pioli. Collega 3 punti per formare il tuo primo triangolo!",hint:"Suggerimento: cerca 3 pioli non in fila e collegali",minRubbers:1,check:()=>rubbers.some(r=>r.points.length>=3&&r.points.length<=6)},
+  {title:"Sfida 2: Il Quadrato",text:"Costruisci un QUADRATO perfetto! Usa il pulsante Quadrato o collegalo a mano con 4 pioli.",hint:"Suggerimento: conta 4 lati uguali!",minRubbers:1,check:()=>rubbers.length>=1},
+  {title:"Sfida 3: La Casa",text:"Disegna una CASA! Fai un rettangolo per il muro e un triangolo sopra per il tetto.",hint:"Suggerimento: usa 2 elastici di colori diversi",minRubbers:2,check:()=>rubbers.length>=2},
+  {title:"Sfida 4: La Stella",text:"Crea una STELLA a 5 punte oppure usa il pulsante Stella. Usa un colore giallo!",hint:"Suggerimento: clicca sul colore giallo prima",minRubbers:1,check:()=>rubbers.some(r=>r.color==='#F1C40F')},
+  {title:"Sfida 5: L'Arcobaleno",text:"Disegna almeno 5 forme usando 5 COLORI DIVERSI! Più colori, più divertimento!",hint:"Suggerimento: cambia colore dopo ogni forma",minRubbers:5,check:()=>{const colors=new Set(rubbers.map(r=>r.color));return colors.size>=5;}},
+  {title:"Sfida 6: Il Robot",text:"Inventa un ROBOT! Usa rettangoli per il corpo, quadrati per la testa e forme libere per le braccia.",hint:"Suggerimento: usa almeno 4 elastici",minRubbers:4,check:()=>rubbers.length>=4},
+  {title:"Sfida 7: Il Fiocco di Neve",text:"Disegna un FIOCCO DI NEVE usando linee che si incrociano al centro del geopiano. Usa il blu!",hint:"Suggerimento: fai almeno 3 linee che si incrociano",minRubbers:3,check:()=>rubbers.filter(r=>r.color==='#3498DB').length>=2||rubbers.length>=3},
+  {title:"Sfida 8: Forma Libera!",text:"Adesso sei LIBERO! Crea qualcosa di tuo: un animale, una lettera, un disegno inventato!",hint:"Suggerimento: non ci sono regole, solo fantasia!",minRubbers:3,check:()=>rubbers.length>=3},
+];
+let currentChallenge=-1;
+document.getElementById('ch-tot').textContent=challenges.length;
+
+function showChallenge(idx){
+  const ch=challenges[idx];
+  document.getElementById('challenge-title').textContent='🎯 '+ch.title;
+  document.getElementById('challenge-text').textContent=ch.text;
+  document.getElementById('challenge-hint').textContent=ch.hint;
+  document.getElementById('ch-num').textContent=idx+1;
+  document.getElementById('success-banner').style.display='none';
+  playPop(550);
+}
+document.getElementById('ch-next').addEventListener('click',()=>{
+  currentChallenge=Math.min(challenges.length-1,currentChallenge+1);
+  showChallenge(currentChallenge);
+});
+document.getElementById('ch-prev').addEventListener('click',()=>{
+  if(currentChallenge>0){currentChallenge--;showChallenge(currentChallenge);}
+});
+document.getElementById('ch-check').addEventListener('click',()=>{
+  if(currentChallenge<0){document.getElementById('challenge-text').textContent='Prima seleziona una sfida con il pulsante Succ!';return;}
+  const ch=challenges[currentChallenge];
+  const ok=ch.check()&&rubbers.length>=ch.minRubbers;
+  const banner=document.getElementById('success-banner');
+  if(ok){
+    const msgs=['🌟 BRAVO! Hai completato la sfida! 🌟','🎉 FANTASTICO! Sei un artista! 🎉','⭐ SUPER! Complimenti campione! ⭐','🏆 WOW! Hai vinto la sfida! 🏆'];
+    banner.textContent=msgs[Math.floor(Math.random()*msgs.length)];
+    banner.style.display='block';
+    playSuccess();
+  } else {
+    banner.textContent='Continua a provare! Hai bisogno di ancora qualche elastico...';
+    banner.style.background='#FFF3CD';banner.style.borderColor='#F0C28A';banner.style.color='#7A5C3A';
+    banner.style.display='block';
+    playPop(220);
+    setTimeout(()=>{banner.style.background='#D4EFDF';banner.style.borderColor='#2ECC71';banner.style.color='#1A8A45';},2000);
+  }
+});
+
+drawBoard();
+</script>
